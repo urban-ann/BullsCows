@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.16)
+project(BullsCows LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+# программа и библиотека должны лежать рядом (важно для Windows)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network Test)
+include(GenerateExportHeader)
+
+add_library(bclogic SHARED logic/logic.cpp)
+generate_export_header(bclogic)
+target_include_directories(bclogic PUBLIC logic ${CMAKE_CURRENT_BINARY_DIR})
+
+add_executable(bullscows app/main.cpp)
+target_link_libraries(bullscows PRIVATE bclogic Qt6::Widgets Qt6::Network)
+
+enable_testing()
+add_executable(tests tests/test.cpp)
+target_link_libraries(tests PRIVATE bclogic Qt6::Test)
+add_test(NAME logic COMMAND tests)
